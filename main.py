@@ -168,7 +168,7 @@ ITEMS = [
 
 @app.get("/")
 def root():
-    return {"message": "Hello from jaecheol"}
+    return {"message": "Hello from hook"}
 
 
 @app.get("/items")
