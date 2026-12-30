@@ -1,0 +1,8 @@
+*.pem
+.env
+venv/
+.venv/
+__pycache__/
+logs/
+*.log*
+*.bak*
