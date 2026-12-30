@@ -2,6 +2,7 @@ import asyncio
 import json
 import logging
 import os
+import threading
 import time
 import traceback
 import uuid
@@ -13,6 +14,7 @@ from urllib.parse import quote
 from fastapi import FastAPI, Query, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from pydantic import BaseModel, ConfigDict, Field
 from starlette.exceptions import HTTPException
 
 # ---------- 로그 설정 ----------
@@ -117,10 +119,12 @@ async def handle_app_error(request: Request, exc: AppError):
 @app.exception_handler(RequestValidationError)
 async def handle_validation_error(request: Request, exc: RequestValidationError):
     # 입력값(input)은 빼고 항목 이름과 오류 종류만 남긴다
-    detail = [
-        {"field": ".".join(str(part) for part in e["loc"]), "type": e["type"]}
-        for e in exc.errors()
-    ]
+    detail = []
+    for e in exc.errors():
+        loc = list(e["loc"])
+        if e["type"] == "extra_forbidden":
+            loc[-1] = "(알 수 없는 필드)"  # 사용자가 쓴 이름이므로 로그에 남기지 않는다
+        detail.append({"field": ".".join(str(part) for part in loc), "type": e["type"]})
     return fail(
         request, exc, 422, "VALIDATION_ERROR", "입력값이 올바르지 않습니다", detail
     )
@@ -191,6 +195,48 @@ def get_item(item_id: int):
         if item["id"] == item_id:
             return item
     raise AppError(404, "ITEM_NOT_FOUND", "품목을 찾을 수 없습니다")
+
+
+class AlertCreate(BaseModel):
+    """알림 등록 요청. 여기에 없는 필드를 보내면 거절한다"""
+
+    model_config = ConfigDict(extra="forbid")
+
+    item_id: int = Field(strict=True)  # strict: "1" 같은 문자열은 거절
+    target_price: int = Field(strict=True, ge=1, le=10_000_000)  # 1kg당 가격(원)
+    email: str = Field(max_length=254, pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+
+
+class AlertOut(BaseModel):
+    """알림 등록 응답. 이메일은 개인정보라서 넣지 않는다"""
+
+    id: int
+    item_id: int
+    item_name: str
+    target_price: int
+    created_at: str
+
+
+ALERTS = []  # 메모리에만 저장하므로 서버를 다시 시작하면 사라진다
+alerts_lock = threading.Lock()  # 동시에 온 같은 요청이 둘 다 저장되는 것을 막는다
+
+
+@app.post("/alerts", status_code=201, response_model=AlertOut)
+def create_alert(body: AlertCreate):
+    item = get_item(body.item_id)  # 없는 품목이면 404 ITEM_NOT_FOUND
+    key = (body.email.lower(), body.item_id, body.target_price)
+    with alerts_lock:
+        if any(saved["key"] == key for saved in ALERTS):
+            raise AppError(409, "ALERT_ALREADY_EXISTS", "이미 등록된 알림입니다")
+        alert = AlertOut(
+            id=len(ALERTS) + 1,
+            item_id=item["id"],
+            item_name=item["name"],
+            target_price=body.target_price,
+            created_at=datetime.now(KST).isoformat(timespec="milliseconds"),
+        )
+        ALERTS.append({"key": key, "email": body.email, "alert": alert})
+    return alert
 
 
 @app.get("/debug/error")
