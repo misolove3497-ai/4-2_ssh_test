@@ -23,7 +23,7 @@ LOG_DIR = Path("/var/log/fastapi")
 KST = timezone(timedelta(hours=9))
 
 file_handler = RotatingFileHandler(
-    LOG_DIR / "app.log", maxBytes=2000, backupCount=3, encoding="utf-8"
+    LOG_DIR / "app.log", maxBytes=1_000_000, backupCount=3, encoding="utf-8"
 )
 file_handler.setLevel(logging.WARNING)  # 파일에는 에러(400 이상)만 남긴다
 journal_handler = logging.StreamHandler()  # 성공한 요청까지 모두 journalctl에서 보임
