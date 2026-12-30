@@ -13,9 +13,9 @@
 
 | 메서드·URI | 요청 규칙 | 인증 | 권한 | 성공 응답 | 에러 |
 |---|---|---|---|---|---|
-| `POST /power/alerts`<br>전력 부족 경보 등록 | `reserve_rate` 필수: 정수 1~50(%)<br>`email` 필수: 이메일 모양, 최대 254자<br>`password` 필수: 8~64자 | 불필요 | 누구나 | `201` `id`, `reserve_rate`, `created_at` | `409` `POWER_ALERT_ALREADY_EXISTS`<br>`422` `VALIDATION_ERROR` |
-| `GET /charging/stations`<br>전기차 충전소 찾기 | `region` 선택: `north`, `east`, `west`, `south`<br>`speed` 선택: `fast`, `slow`<br>`sort`: `name_asc`(기본), `price_asc`, `power_desc`<br>`limit`: 정수 1~20, 기본 20 | 불필요 | 누구나 | `200` 충전소 목록 | `422` `VALIDATION_ERROR` |
-| `POST /charging/reservations`<br>충전 시간 예약 | `station_id` 필수: 1 이상 정수<br>`reserve_date` 필수: `YYYY-MM-DD`, 오늘 이후(오늘 포함)<br>`start_hour` 필수: 정수 0~23, 오늘이면 지금보다 늦은 시각<br>`hours` 필수: 정수 1~4<br>`email` 필수: 이메일 모양, 최대 254자 | 불필요 | 누구나 | `201` 예약 번호, 충전소, 날짜, 시간 | `404` `STATION_NOT_FOUND`<br>`409` `RESERVATION_CONFLICT`<br>`422` `VALIDATION_ERROR` |
+| `POST /power/alerts`<br>전력 부족 경보 등록 | `reserve_rate` 필수: 정수 1\~50(%)<br>`email` 필수: 이메일 모양, 최대 254자<br>`password` 필수: 8\~64자 | 불필요 | 누구나 | `201` `id`, `reserve_rate`, `created_at` | `409` `POWER_ALERT_ALREADY_EXISTS`<br>`422` `VALIDATION_ERROR` |
+| `GET /charging/stations`<br>전기차 충전소 찾기 | `region` 선택: `north`, `east`, `west`, `south`<br>`speed` 선택: `fast`, `slow`<br>`sort`: `name_asc`(기본), `price_asc`, `power_desc`<br>`limit`: 정수 1\~20, 기본 20 | 불필요 | 누구나 | `200` 충전소 목록 | `422` `VALIDATION_ERROR` |
+| `POST /charging/reservations`<br>충전 시간 예약 | `station_id` 필수: 1 이상 정수<br>`reserve_date` 필수: `YYYY-MM-DD`, 오늘 이후(오늘 포함)<br>`start_hour` 필수: 정수 0\~23, 오늘이면 지금보다 늦은 시각<br>`hours` 필수: 정수 1\~4<br>`email` 필수: 이메일 모양, 최대 254자 | 불필요 | 누구나 | `201` 예약 번호, 충전소, 날짜, 시간 | `404` `STATION_NOT_FOUND`<br>`409` `RESERVATION_CONFLICT`<br>`422` `VALIDATION_ERROR` |
 
 ### 공통 규칙
 
